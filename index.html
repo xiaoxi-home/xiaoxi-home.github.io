@@ -1,1 +1,735 @@
-暂停更新，敬请期待
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>公平随机抽奖</title>
+  <style>
+    :root {
+      --primary: #00d4ff;
+      --primary-dark: #0891b2;
+      --bg: #07111f;
+      --card: rgba(15, 31, 52, 0.88);
+      --border: rgba(0, 212, 255, 0.22);
+      --text: #eaf8ff;
+      --muted: #8ea9bd;
+      --danger: #ff6b6b;
+      --success: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0, 212, 255, 0.18), transparent 32%),
+        radial-gradient(circle at 85% 85%, rgba(99, 102, 241, 0.18), transparent 35%),
+        var(--bg);
+    }
+
+    .container {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 46px);
+      letter-spacing: 3px;
+      background: linear-gradient(90deg, #fff, var(--primary), #a5f3fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(12px);
+    }
+
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 20px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 26px;
+      color: var(--primary);
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .display-box {
+      min-height: 230px;
+      border-radius: 18px;
+      border: 1px solid rgba(0, 212, 255, 0.35);
+      background:
+        linear-gradient(135deg, rgba(0, 212, 255, 0.12), rgba(255, 255, 255, 0.03));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    #result {
+      font-size: clamp(28px, 5vw, 54px);
+      font-weight: 800;
+      line-height: 1.25;
+      word-break: break-all;
+      text-shadow: 0 0 24px rgba(0, 212, 255, 0.45);
+    }
+
+    #result.rolling {
+      color: #a5f3fc;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      color: var(--text);
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px;
+      outline: none;
+      font: inherit;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.12);
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+      line-height: 1.7;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 18px;
+      color: #03131c;
+      background: linear-gradient(135deg, #67e8f9, var(--primary));
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .secondary {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .danger {
+      color: #fff;
+      background: rgba(255, 107, 107, 0.18);
+      border: 1px solid rgba(255, 107, 107, 0.35);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .check-row input {
+      width: auto;
+    }
+
+    .record {
+      max-height: 360px;
+      overflow: auto;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(0, 0, 0, 0.18);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      text-align: left;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #102238;
+      color: #bdefff;
+    }
+
+    .empty {
+      padding: 30px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .hint {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: rgba(8, 20, 35, 0.95);
+      border: 1px solid var(--border);
+      transition: all 0.25s;
+      z-index: 10;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>公平随机抽奖</h1>
+      <div class="subtitle">支持 1200 人以上名单、批量导入、防重复中奖与结果导出</div>
+    </header>
+
+    <div class="layout">
+      <section class="card">
+        <h2>抽奖区</h2>
+
+        <div class="stats">
+          <div class="stat">
+            <strong id="totalCount">0</strong>
+            <span>参与人数</span>
+          </div>
+          <div class="stat">
+            <strong id="remainingCount">0</strong>
+            <span>可抽人数</span>
+          </div>
+          <div class="stat">
+            <strong id="drawnCount">0</strong>
+            <span>已中奖人数</span>
+          </div>
+        </div>
+
+        <div class="display-box">
+          <div id="result">请先导入名单</div>
+        </div>
+
+        <div class="controls">
+          <div>
+            <label for="drawNumber">本轮抽取人数</label>
+            <input id="drawNumber" type="number" min="1" value="1">
+          </div>
+          <div>
+            <label for="drawMode">抽取方式</label>
+            <select id="drawMode">
+              <option value="withoutRepeat">不重复中奖</option>
+              <option value="allowRepeat">允许重复中奖</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="button-row">
+          <button id="startBtn">开始抽奖</button>
+          <button id="stopBtn" class="secondary" disabled>停止并揭晓</button>
+          <button id="resetBtn" class="danger">清空中奖记录</button>
+        </div>
+
+        <label class="check-row">
+          <input id="animationToggle" type="checkbox" checked>
+          开启滚动动画
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>名单管理</h2>
+
+        <label for="nameInput">人员名单</label>
+        <textarea id="nameInput" placeholder="每行一个姓名或编号，也支持逗号、顿号、空格分隔。例如：&#10;张三&#10;李四&#10;2026001"></textarea>
+
+        <div class="button-row">
+          <button id="importBtn">导入名单</button>
+          <button id="sampleBtn" class="secondary">生成 1500 人示例</button>
+          <button id="clearNamesBtn" class="danger">清空名单</button>
+        </div>
+
+        <div class="hint">
+          导入时会自动去除空白项和重复项。建议使用编号、手机号或工号作为唯一标识。
+        </div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:20px;">
+      <h2>中奖记录</h2>
+      <div class="button-row" style="margin-top:0;margin-bottom:14px;">
+        <button id="exportBtn" class="secondary">导出 CSV</button>
+        <button id="copyBtn" class="secondary">复制结果</button>
+      </div>
+
+      <div class="record">
+        <table>
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>中奖人员</th>
+              <th>抽取时间</th>
+            </tr>
+          </thead>
+          <tbody id="recordBody">
+            <tr>
+              <td colspan="3" class="empty">暂无中奖记录</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "fair-lottery-data-v1";
+
+    const els = {
+      totalCount: document.getElementById("totalCount"),
+      remainingCount: document.getElementById("remainingCount"),
+      drawnCount: document.getElementById("drawnCount"),
+      result: document.getElementById("result"),
+      drawNumber: document.getElementById("drawNumber"),
+      drawMode: document.getElementById("drawMode"),
+      startBtn: document.getElementById("startBtn"),
+      stopBtn: document.getElementById("stopBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      animationToggle: document.getElementById("animationToggle"),
+      nameInput: document.getElementById("nameInput"),
+      importBtn: document.getElementById("importBtn"),
+      sampleBtn: document.getElementById("sampleBtn"),
+      clearNamesBtn: document.getElementById("clearNamesBtn"),
+      recordBody: document.getElementById("recordBody"),
+      exportBtn: document.getElementById("exportBtn"),
+      copyBtn: document.getElementById("copyBtn"),
+      toast: document.getElementById("toast")
+    };
+
+    let participants = [];
+    let winners = [];
+    let rollingTimer = null;
+    let pendingResult = [];
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => {
+        els.toast.classList.remove("show");
+      }, 2200);
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        participants,
+        winners
+      }));
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        participants = Array.isArray(data.participants) ? data.participants : [];
+        winners = Array.isArray(data.winners) ? data.winners : [];
+      } catch (error) {
+        console.warn("读取本地数据失败", error);
+      }
+    }
+
+    function getAvailablePeople() {
+      const drawnSet = new Set(winners.map(item => item.name));
+      return participants.filter(name => !drawnSet.has(name));
+    }
+
+    function updateStats() {
+      const available = getAvailablePeople();
+      els.totalCount.textContent = participants.length;
+      els.remainingCount.textContent = available.length;
+      els.drawnCount.textContent = winners.length;
+    }
+
+    function renderRecords() {
+      if (!winners.length) {
+        els.recordBody.innerHTML = `
+          <tr>
+            <td colspan="3" class="empty">暂无中奖记录</td>
+          </tr>
+        `;
+        return;
+      }
+
+      els.recordBody.innerHTML = winners.map((item, index) => `
+        <tr>
+          <td>${index + 1}</td>
+          <td>${escapeHtml(item.name)}</td>
+          <td>${escapeHtml(item.time)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function parseNames(text) {
+      return text
+        .split(/[\n,，、;；\t\r]+|\s{1,}/)
+        .map(name => name.trim())
+        .filter(Boolean);
+    }
+
+    function importNames() {
+      const names = parseNames(els.nameInput.value);
+
+      if (!names.length) {
+        showToast("请先输入人员名单");
+        return;
+      }
+
+      const uniqueNames = [...new Set(names)];
+      participants = uniqueNames;
+      winners = [];
+      pendingResult = [];
+
+      els.result.textContent = `已导入 ${participants.length} 人`;
+      updateStats();
+      renderRecords();
+      saveData();
+      showToast(`导入成功，共 ${participants.length} 人`);
+    }
+
+    function generateSample() {
+      const count = 1500;
+      const names = Array.from({ length: count }, (_, index) => {
+        return `人员${String(index + 1).padStart(4, "0")}`;
+      });
+
+      els.nameInput.value = names.join("\n");
+      importNames();
+    }
+
+    function clearNames() {
+      if (!confirm("确定清空当前名单和中奖记录吗？")) return;
+
+      participants = [];
+      winners = [];
+      pendingResult = [];
+      els.nameInput.value = "";
+      els.result.textContent = "请先导入名单";
+      updateStats();
+      renderRecords();
+      saveData();
+    }
+
+    function secureRandomIndex(max) {
+      if (window.crypto && crypto.getRandomValues) {
+        const array = new Uint32Array(1);
+        const limit = Math.floor(0x100000000 / max) * max;
+
+        do {
+          crypto.getRandomValues(array);
+        } while (array[0] >= limit);
+
+        return array[0] % max;
+      }
+
+      return Math.floor(Math.random() * max);
+    }
+
+    function drawRandomPeople(pool, count) {
+      const copy = [...pool];
+      const result = [];
+
+      for (let i = 0; i < count && copy.length; i++) {
+        const index = secureRandomIndex(copy.length);
+        result.push(copy.splice(index, 1)[0]);
+      }
+
+      return result;
+    }
+
+    function startDraw() {
+      if (rollingTimer) return;
+
+      if (!participants.length) {
+        showToast("请先导入人员名单");
+        return;
+      }
+
+      const count = Number(els.drawNumber.value);
+
+      if (!Number.isInteger(count) || count < 1) {
+        showToast("抽取人数必须是正整数");
+        return;
+      }
+
+      const allowRepeat = els.drawMode.value === "allowRepeat";
+      const pool = allowRepeat ? [...participants] : getAvailablePeople();
+
+      if (!pool.length) {
+        showToast("可抽取人数不足，请清空中奖记录或允许重复中奖");
+        return;
+      }
+
+      if (!allowRepeat && count > pool.length) {
+        showToast(`当前仅剩 ${pool.length} 人可抽`);
+        return;
+      }
+
+      pendingResult = allowRepeat
+        ? Array.from({ length: count }, () => pool[secureRandomIndex(pool.length)])
+        : drawRandomPeople(pool, count);
+
+      els.startBtn.disabled = true;
+      els.stopBtn.disabled = false;
+      els.result.classList.add("rolling");
+
+      if (!els.animationToggle.checked) {
+        finishDraw();
+        return;
+      }
+
+      rollingTimer = setInterval(() => {
+        const previewCount = Math.min(count, 10);
+        const preview = Array.from({ length: previewCount }, () => {
+          return pool[secureRandomIndex(pool.length)];
+        });
+
+        els.result.textContent = preview.join("、");
+      }, 70);
+    }
+
+    function stopDraw() {
+      if (!rollingTimer) return;
+      clearInterval(rollingTimer);
+      rollingTimer = null;
+      finishDraw();
+    }
+
+    function finishDraw() {
+      if (rollingTimer) {
+        clearInterval(rollingTimer);
+        rollingTimer = null;
+      }
+
+      const now = new Date();
+      const time = formatTime(now);
+
+      pendingResult.forEach(name => {
+        winners.push({ name, time });
+      });
+
+      els.result.classList.remove("rolling");
+      els.result.textContent = pendingResult.join("、");
+      els.startBtn.disabled = false;
+      els.stopBtn.disabled = true;
+
+      updateStats();
+      renderRecords();
+      saveData();
+      showToast(`已抽取 ${pendingResult.length} 人`);
+    }
+
+    function formatTime(date) {
+      const pad = value => String(value).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    }
+
+    function resetWinners() {
+      if (!winners.length) {
+        showToast("当前没有中奖记录");
+        return;
+      }
+
+      if (!confirm("确定清空全部中奖记录吗？名单会保留。")) return;
+
+      winners = [];
+      pendingResult = [];
+      els.result.textContent = "中奖记录已清空";
+      updateStats();
+      renderRecords();
+      saveData();
+      showToast("中奖记录已清空");
+    }
+
+    function exportCsv() {
+      if (!winners.length) {
+        showToast("暂无中奖记录可导出");
+        return;
+      }
+
+      const rows = [
+        ["序号", "中奖人员", "抽取时间"],
+        ...winners.map((item, index) => [index + 1, item.name, item.time])
+      ];
+
+      const csv = "\uFEFF" + rows.map(row => {
+        return row.map(cell => {
+          const text = String(cell);
+          return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+        }).join(",");
+      }).join("\n");
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `抽奖结果_${Date.now()}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function copyResults() {
+      if (!winners.length) {
+        showToast("暂无中奖记录可复制");
+        return;
+      }
+
+      const text = winners
+        .map((item, index) => `${index + 1}. ${item.name}（${item.time}）`)
+        .join("\n");
+
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("结果已复制");
+      } catch (error) {
+        prompt("请手动复制：", text);
+      }
+    }
+
+    els.importBtn.addEventListener("click", importNames);
+    els.sampleBtn.addEventListener("click", generateSample);
+    els.clearNamesBtn.addEventListener("click", clearNames);
+    els.startBtn.addEventListener("click", startDraw);
+    els.stopBtn.addEventListener("click", stopDraw);
+    els.resetBtn.addEventListener("click", resetWinners);
+    els.exportBtn.addEventListener("click", exportCsv);
+    els.copyBtn.addEventListener("click", copyResults);
+
+    loadData();
+    updateStats();
+    renderRecords();
+
+    if (participants.length) {
+      els.result.textContent = "名单已加载，点击开始抽奖";
+    }
+  </script>
+</body>
+</html>
