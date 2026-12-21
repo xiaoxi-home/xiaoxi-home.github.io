@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生日快乐 · 许愿</title>
+<style>
+  /* ===== 基础 ===== */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #ffdf6b;
+  }
+
+  /* ===== 双屏滑动舞台 ===== */
+  .stage {
+    width: 100%; height: 100%;
+    transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .stage.down { transform: translateY(-100%); }
+
+  .slide {
+    width: 100%; height: 100%;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+
+  /* ===== 第一屏：祝福 ===== */
+  #slide-1 {
+    background: #ffdf6b;
+  }
+  #bubble-canvas { position: absolute; inset: 0; display: block; }
+
+  .container {
+    position: relative; z-index: 5;
+    width: 90%; max-width: 900px;
+    display: flex; gap: 40px; align-items: center;
+  }
+  /* 左侧不规则图片区 */
+  .img-box {
+    width: 320px; height: 400px;
+    flex-shrink: 0;
+    clip-path: polygon(10% 0, 95% 5%, 100% 90%, 5% 100%, 0 20%);
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(200, 130, 0, 0.35);
+  }
+  .img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .text-area { flex: 1; text-align: center; }
+  .text-area h1 {
+    font-size: clamp(32px, 5vw, 56px);
+    color: #8a5a00; letter-spacing: 8px;
+    text-shadow: 0 2px 12px rgba(255, 255, 255, 0.6);
+  }
+  .text-area p { margin-top: 16px; color: #a9740a; letter-spacing: 2px; }
+
+  /* 下滑提示 */
+  .scroll-hint {
+    position: absolute; bottom: 28px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 6;
+    color: #8a5a00; font-size: 14px; letter-spacing: 2px;
+    text-align: center; cursor: pointer;
+    animation: bounce 1.6s ease-in-out infinite;
+  }
+  .scroll-hint .arrow { font-size: 22px; }
+  @keyframes bounce {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, 10px); }
+  }
+
+  /* ===== 第二屏：蛋糕许愿 ===== */
+  #slide-2 {
+    background: #ffd966;
+    flex-direction: column;
+  }
+  .wish-title {
+    position: relative; z-index: 5;
+    color: #7a4a00; font-size: clamp(20px, 3vw, 30px);
+    letter-spacing: 4px; margin-bottom: 30px;
+  }
+
+  /* 蛋糕图片 */
+  .cake-scene { position: relative; z-index: 5; width: 340px; max-width: 82vw; }
+  .cake-img {
+    width: 100%; height: auto; display: block;
+    border-radius: 24px;
+    box-shadow: 0 10px 28px rgba(150, 90, 0, 0.35);
+  }
+
+  /* 蜡烛火焰叠加层（对齐图片中三根蜡烛） */
+  .candles {
+    position: absolute; top: 14%; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 30px;
+  }
+  .candle {
+    width: 12px; height: 20px;
+    position: relative;
+  }
+  .flame {
+    position: absolute; top: -16px; left: 50%;
+    transform: translateX(-50%);
+    width: 14px; height: 20px;
+    background: radial-gradient(circle at 50% 80%, #fff6c0 0%, #ffb830 45%, #ff7a1a 100%);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    transform-origin: 50% 100%;
+    animation: flicker 0.3s ease-in-out infinite alternate;
+  }
+  @keyframes flicker {
+    0% { transform: translateX(-50%) scale(1) rotate(-3deg); }
+    100% { transform: translateX(-50%) scale(1.08) rotate(3deg); }
+  }
+  /* 长按屏幕按压状态：火焰逐渐缩小变暗 */
+  #slide-2.pressing .flame {
+    animation: none;
+    transform: translateX(-50%) scale(0.55);
+    opacity: 0.5;
+    transition: transform 0.2s linear, opacity 0.2s linear;
+  }
+  /* 吹灭状态 */
+  .candle.out .flame { animation: none; opacity: 0; }
+  .smoke {
+    position: absolute; top: -16px; left: 50%;
+    width: 6px; height: 18px;
+    background: rgba(180, 180, 180, 0.5);
+    border-radius: 50%; opacity: 0;
+  }
+  .candle.out .smoke { animation: smokeUp 2s ease-out forwards; }
+  @keyframes smokeUp {
+    0% { opacity: 0.8; transform: translate(-50%, 0) scale(1); }
+    100% { opacity: 0; transform: translate(-30%, -40px) scale(2); }
+  }
+
+  /* 许愿成功文案 */
+  .wish-result {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 16px;
+    z-index: 6; opacity: 0; pointer-events: none;
+    transition: opacity 0.8s ease;
+  }
+  .wish-result.show { opacity: 1; }
+  .wish-result h2 { color: #7a4a00; letter-spacing: 4px; font-size: 30px; }
+  .wish-result p { color: #9a6510; letter-spacing: 2px; }
+
+  /* 撒花 */
+  .confetti {
+    position: absolute; top: -10px; z-index: 4;
+    width: 10px; height: 14px;
+    opacity: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+
+  <!-- ===== 第一屏：祝福 ===== -->
+  <section class="slide" id="slide-1">
+    <canvas id="bubble-canvas"></canvas>
+
+    <div class="container">
+      <div class="img-box">
+        <!-- 替换 src 为你的图片地址 -->
+        <img src="jax3.png" alt="生日配图">
+      </div>
+      <div class="text-area">
+        <h1>ccl，生日快乐</h1>
+        <p>愿新的一岁，平安喜乐，得偿所愿</p>
+      </div>
+    </div>
+
+    <div class="scroll-hint" id="scrollHint">
+      <div class="arrow">▼</div>
+      <div>下滑许愿</div>
+    </div>
+  </section>
+
+  <!-- ===== 第二屏：蛋糕许愿 ===== -->
+  <section class="slide" id="slide-2">
+    <div class="wish-title">长按屏幕，吹灭蜡烛许下愿望</div>
+
+    <div class="cake-scene">
+      <img class="cake-img" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ja1Sb8IuuoTrMJx45DjcKVKWnZb" alt="生日蛋糕">
+      <div class="candles" id="candles">
+        <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
+        <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
+        <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
+      </div>
+    </div>
+
+    <div class="wish-result" id="wishResult">
+      <h2>愿望已送达 ✨</h2>
+      <p>所有美好，都会如期而至</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  /* ===== 滑动切换 ===== */
+  const stage = document.getElementById('stage');
+  const hint = document.getElementById('scrollHint');
+  let current = 0; // 0 第一屏，1 第二屏
+
+  function goSlide(n) {
+    current = n;
+    stage.classList.toggle('down', current === 1);
+  }
+  hint.addEventListener('click', () => goSlide(1));
+
+  let touchStartY = 0;
+  window.addEventListener('touchstart', e => touchStartY = e.touches[0].clientY);
+  window.addEventListener('touchend', e => {
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (current === 0 && dy < -50) goSlide(1);
+    if (current === 1 && dy > 50) goSlide(0);
+  });
+  window.addEventListener('wheel', e => {
+    if (current === 0 && e.deltaY > 20) goSlide(1);
+    if (current === 1 && e.deltaY < -20) goSlide(0);
+  });
+
+  /* ===== 第一屏黄色气泡 ===== */
+  const canvas = document.getElementById('bubble-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const palette = [
+    '255, 236, 140', '255, 214, 90', '255, 196, 60',
+    '255, 178, 40', '255, 244, 190', '255, 225, 120'
+  ];
+  const bubbles = [];
+  const rand = (a, b) => Math.random() * (b - a) + a;
+
+  function createBubble(x, y) {
+    const r = rand(12, 60);
+    return {
+      x: x !== undefined ? x : rand(0, W),
+      y: y !== undefined ? y : H + r,
+      r,
+      color: palette[Math.floor(Math.random() * palette.length)],
+      vy: rand(0.6, 1.8),
+      swayAmp: rand(15, 45),
+      swaySpeed: rand(0.008, 0.02),
+      phase: rand(0, Math.PI * 2),
+      alpha: rand(0.35, 0.7),
+      life: 1
+    };
+  }
+  for (let i = 0; i < 40; i++) {
+    const b = createBubble();
+    b.y = rand(0, H);
+    bubbles.push(b);
+  }
+
+  function drawBubble(b) {
+    ctx.save();
+    ctx.globalAlpha = b.alpha * b.life;
+    const grad = ctx.createRadialGradient(
+      b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.1,
+      b.x, b.y, b.r
+    );
+    grad.addColorStop(0, 'rgba(255,255,255,0.85)');
+    grad.addColorStop(0.35, `rgba(${b.color},0.55)`);
+    grad.addColorStop(1, `rgba(${b.color},0.15)`);
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(b.x - b.r * 0.32, b.y - b.r * 0.32, b.r * 0.18, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  let time = 0;
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    time++;
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+      const b = bubbles[i];
+      b.y -= b.vy;
+      b.x += Math.sin(time * b.swaySpeed + b.phase) * 0.6;
+      if (b.y < -b.r) b.life -= 0.05;
+      drawBubble(b);
+      if (b.life <= 0 || b.y < -b.r - 20) bubbles.splice(i, 1);
+    }
+    if (bubbles.length < 55 && Math.random() < 0.08) bubbles.push(createBubble());
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  /* ===== 长按屏幕吹蜡烛 ===== */
+  const slide2 = document.getElementById('slide-2');
+  const candles = document.querySelectorAll('#candles .candle');
+  const wishResult = document.getElementById('wishResult');
+  let outCount = 0;
+  let blowTimer = null;
+
+  function blowOut(c) {
+    if (c.classList.contains('out')) return;
+    c.classList.add('out');
+    outCount++;
+    if (outCount === candles.length) {
+      clearInterval(blowTimer);
+      setTimeout(() => {
+        wishResult.classList.add('show');
+        launchConfetti();
+      }, 600);
+    }
+  }
+
+  function startHold(e) {
+    if (outCount === candles.length) return;
+    e.preventDefault();
+    slide2.classList.add('pressing');
+    // 按住屏幕，逐根吹灭
+    let i = 0;
+    blowTimer = setInterval(() => {
+      if (i < candles.length) { blowOut(candles[i]); i++; }
+      else clearInterval(blowTimer);
+    }, 200);
+  }
+  function cancelHold() {
+    slide2.classList.remove('pressing');
+    clearInterval(blowTimer);
+    blowTimer = null;
+  }
+
+  slide2.addEventListener('mousedown', startHold);
+  slide2.addEventListener('touchstart', startHold, { passive: false });
+  slide2.addEventListener('mouseup', cancelHold);
+  slide2.addEventListener('mouseleave', cancelHold);
+  slide2.addEventListener('touchend', cancelHold);
+  slide2.addEventListener('touchcancel', cancelHold);
+
+  /* ===== 撒花 ===== */
+  const confettiColors = ['#ff6b6b', '#ffd93d', '#6bcbff', '#a8e063', '#ff9ff3'];
+  function launchConfetti() {
+    for (let i = 0; i < 60; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + '%';
+      c.style.background = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+      slide2.appendChild(c);
+      const fall = 2 + Math.random() * 2;
+      c.animate([
+        { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+        { transform: `translateY(${window.innerHeight}px) rotate(${rand(360, 720)}deg)`, opacity: 0.8 }
+      ], { duration: fall * 1000, easing: 'ease-in' });
+      setTimeout(() => c.remove(), fall * 1000);
+    }
+  }
+</script>
+</body>
+</html>
