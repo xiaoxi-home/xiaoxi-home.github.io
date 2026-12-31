@@ -3,30 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>小希之家</title>
+    <title>小希之家 · 2027新年特辑</title>
     <style>
         * {
             margin: 0;
             padding: 0;
-            box-sizing: border-box; 
+            box-sizing: border-box;
         }
 
         body {
             font-family: "Microsoft YaHei", Arial, sans-serif;
-            background: #121212;
-            color: #e0e0e0;
+            background:
+                radial-gradient(circle at 20% 10%, rgba(255, 200, 80, 0.12), transparent 30%),
+                radial-gradient(circle at 80% 20%, rgba(255, 80, 80, 0.16), transparent 32%),
+                linear-gradient(180deg, #1a0505 0%, #2b0707 45%, #120303 100%);
+            color: #ffe8c2;
             line-height: 1.6;
             scroll-behavior: smooth;
+            overflow-x: hidden;
         }
 
         /* 顶部导航栏 */
         .navbar {
             width: 100%;
-            background: #1a1a2e;
-            border-bottom: 2px solid #0f3460;
+            background: rgba(60, 8, 8, 0.92);
+            border-bottom: 2px solid #d4a017;
             padding: 15px 0;
-            box-shadow: 0 0 20px rgba(15, 52, 96, 0.3);
+            box-shadow: 0 0 25px rgba(255, 180, 60, 0.25);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(8px);
         }
+
         .nav-container {
             max-width: 1100px;
             margin: 0 auto;
@@ -36,65 +45,172 @@
             flex-wrap: wrap;
             padding: 0 20px;
         }
+
         .nav-item {
-            color: #00d4ff;
+            color: #ffd76a;
             font-size: 1.1rem;
             font-weight: bold;
             text-decoration: none;
             transition: 0.3s;
             padding: 5px 10px;
         }
+
         .nav-item:hover {
-            color: #fff;
-            text-shadow: 0 0 10px #00d4ff;
+            color: #fff7d6;
+            text-shadow: 0 0 12px #ffd76a;
             transform: scale(1.08);
         }
 
-        /* 标题+功德按钮 区域（在图片上方） */
+        /* 新年标题区域 */
         .hero {
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            color: #ffffff;
-            padding: 60px 20px;
+            position: relative;
+            background: linear-gradient(135deg, rgba(120, 10, 10, 0.9), rgba(60, 5, 5, 0.95));
+            color: #fff;
+            padding: 80px 20px 70px;
             text-align: center;
-            border-bottom: none;
-            box-shadow: none;
+            overflow: hidden;
+        }
+
+        .hero::before,
+        .hero::after {
+            content: "福";
+            position: absolute;
+            font-size: 120px;
+            color: rgba(255, 215, 106, 0.08);
+            font-weight: bold;
+            transform: rotate(-12deg);
+            user-select: none;
+        }
+
+        .hero::before {
+            left: 5%;
+            top: 20px;
+        }
+
+        .hero::after {
+            right: 5%;
+            bottom: 10px;
+            transform: rotate(12deg);
+        }
+
+        .year-badge {
+            display: inline-block;
+            padding: 6px 18px;
+            border: 1px solid #ffd76a;
+            border-radius: 999px;
+            color: #ffd76a;
+            background: rgba(255, 215, 106, 0.08);
+            letter-spacing: 3px;
+            margin-bottom: 18px;
+            font-size: 0.95rem;
         }
 
         .hero h1 {
-            font-size: 3.2rem;
+            font-size: clamp(2.4rem, 6vw, 4rem);
             margin-bottom: 15px;
-            color: #00d4ff;
-            text-shadow: 0 0 10px #00d4ff, 0 0 20px #00d4ff;
+            color: #ffd76a;
+            text-shadow:
+                0 0 12px rgba(255, 215, 106, 0.7),
+                0 0 30px rgba(255, 120, 40, 0.45);
         }
 
         .hero p {
-            font-size: 1.2rem;
-            max-width: 600px;
-            margin: 0 auto 25px;
-            opacity: 0.9;
+            font-size: 1.25rem;
+            max-width: 620px;
+            margin: 0 auto 28px;
+            color: #ffe8c2;
+            opacity: 0.95;
         }
 
-        /* 中间图片展示区 */
-        .img-section {
-            max-width: 1000px;
-            margin: 0 auto 40px;
-            padding: 0 20px;
-            text-align: center;
+        /* 灯笼 */
+        .lantern {
+            position: absolute;
+            top: -10px;
+            width: 58px;
+            height: 72px;
+            background: radial-gradient(circle at 50% 40%, #ff6b4a, #b80f0f 70%);
+            border: 2px solid #ffd76a;
+            border-radius: 50%;
+            box-shadow:
+                0 0 25px rgba(255, 80, 50, 0.65),
+                inset 0 0 15px rgba(255, 220, 120, 0.35);
+            animation: swing 3.5s ease-in-out infinite;
+            transform-origin: top center;
         }
-        .img-box {
-            width: 100%;
-            height: 380px;
-            background: #1e1e2f;
-            border: 2px solid #0f3460;
-            border-radius: 15px;
+
+        .lantern::before {
+            content: "";
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            width: 2px;
+            height: 22px;
+            background: #ffd76a;
+            transform: translateX(-50%);
+        }
+
+        .lantern::after {
+            content: "春";
+            position: absolute;
+            inset: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #00d4ff;
+            color: #ffd76a;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .lantern.left {
+            left: 8%;
+        }
+
+        .lantern.right {
+            right: 8%;
+            animation-delay: 1.2s;
+        }
+
+        @keyframes swing {
+            0%, 100% {
+                transform: rotate(-5deg);
+            }
+            50% {
+                transform: rotate(5deg);
+            }
+        }
+
+        /* 图片展示区 */
+        .img-section {
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        .section-title {
+            color: #ffd76a;
+            font-size: 1.8rem;
+            margin-bottom: 22px;
+            text-shadow: 0 0 12px rgba(255, 215, 106, 0.45);
+        }
+
+        .img-box {
+            width: 100%;
+            height: 380px;
+            background: #2a0808;
+            border: 2px solid #d4a017;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffd76a;
             font-size: 1.3rem;
             overflow: hidden;
-            box-shadow: 0 0 25px rgba(0,212,255,0.15);
+            box-shadow:
+                0 0 30px rgba(255, 180, 60, 0.18),
+                inset 0 0 30px rgba(255, 180, 60, 0.08);
         }
+
         .img-box img {
             width: 100%;
             height: 100%;
@@ -102,109 +218,163 @@
             display: block;
         }
 
-        /* 功德按钮 */
+        /* 新年按钮 */
         .btn {
-            padding: 14px 30px;
-            background: #0f3460;
-            color: #00d4ff;
-            border: 1px solid #00d4ff;
-            border-radius: 8px;
-            font-size: 1rem;
+            padding: 15px 34px;
+            background: linear-gradient(135deg, #c91515, #8f0d0d);
+            color: #ffe8a3;
+            border: 1px solid #ffd76a;
+            border-radius: 999px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            letter-spacing: 1px;
             transition: all 0.3s ease;
             cursor: pointer;
-            box-shadow: 0 0 10px rgba(0,212,255,0.2);
+            box-shadow:
+                0 0 18px rgba(255, 80, 50, 0.35),
+                inset 0 0 12px rgba(255, 215, 106, 0.12);
         }
+
         .btn:hover {
-            background: #00d4ff;
-            color: #121212;
-            transform: scale(1.05);
+            background: linear-gradient(135deg, #ff3b30, #c91515);
+            color: #fff7d6;
+            transform: scale(1.06);
+            box-shadow: 0 0 28px rgba(255, 180, 60, 0.55);
         }
 
-        /* 4个选项按钮区域 */
-        .link-box {
-            max-width: 900px;
-            margin: 60px auto;
-            padding: 0 20px;
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 25px;
-        }
-
-        .pin-item {
+        /* 公众号入口 */
+        .wechat-link {
             display: block;
             text-align: center;
-            padding: 30px 20px;
-            background: #1e1e2f;
-            border: 1px solid #2d2d44;
-            border-radius: 12px;
-            color: #00d4ff;
-            text-decoration: none;
-            font-size: 1.2rem;
-            font-weight: bold;
-            transition: 0.3s;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-            cursor: pointer;
-        }
-        .pin-item:hover {
-            transform: translateY(-6px);
-            border-color: #00d4ff;
-            background: #0f3460;
-            box-shadow: 0 8px 20px rgba(0,212,255,0.2);
+            margin: 0 auto 45px;
         }
 
-        /* 功德动画 */
+        /* 祝福飘字 */
         .gongde {
             position: fixed;
-            font-size: 22px;
+            font-size: 24px;
             font-weight: bold;
-            color: #00d4ff;
-            text-shadow: 0 0 10px #00d4ff;
+            color: #ffd76a;
+            text-shadow:
+                0 0 10px #ff6b4a,
+                0 0 20px rgba(255, 215, 106, 0.8);
             pointer-events: none;
-            animation: gongdeUp 1s forwards;
+            animation: gongdeUp 1.2s forwards;
             z-index: 999;
-        }
-        @keyframes gongdeUp {
-            0% { opacity:1; transform:translateY(0); }
-            100% { opacity:0; transform:translateY(-50px); }
+            white-space: nowrap;
         }
 
-        /* 点击提示弹窗样式 */
+        @keyframes gongdeUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-70px) scale(1.15);
+            }
+        }
+
+        /* 烟花粒子 */
+        .firework {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 998;
+            animation: fireworkFly 0.9s ease-out forwards;
+        }
+
+        @keyframes fireworkFly {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--x), var(--y)) scale(0.2);
+            }
+        }
+
+        /* 提示弹窗 */
         .tip-modal {
             position: fixed;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            background: #000000;
-            border: 1px solid #00d4ff;
-            border-radius: 12px;
+            background: #1a0505;
+            border: 1px solid #ffd76a;
+            border-radius: 14px;
             padding: 30px 40px;
-            color: #00d4ff;
+            color: #ffd76a;
             font-size: 1.2rem;
-            box-shadow: 0 0 20px rgba(0,212,255,0.3);
+            box-shadow: 0 0 25px rgba(255, 180, 60, 0.35);
             z-index: 1000;
             display: none;
+            max-width: 85vw;
+            text-align: center;
         }
+
         .tip-modal.show {
             display: block;
             animation: fadeIn 0.3s forwards;
         }
+
         @keyframes fadeIn {
-            0% { opacity:0; transform: translate(-50%, -55%); }
-            100% { opacity:1; transform: translate(-50%, -50%); }
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -55%);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(-50%, -50%);
+            }
         }
 
         .footer {
             text-align: center;
-            padding: 25px;
-            color: #888;
-            border-top: 1px solid #222;
+            padding: 28px;
+            color: #c9a86a;
+            border-top: 1px solid rgba(212, 160, 23, 0.35);
             margin-top: 30px;
+        }
+
+        @media (max-width: 600px) {
+            .hero {
+                padding: 65px 18px 55px;
+            }
+
+            .lantern {
+                width: 42px;
+                height: 54px;
+            }
+
+            .lantern::after {
+                font-size: 18px;
+            }
+
+            .lantern.left {
+                left: 4%;
+            }
+
+            .lantern.right {
+                right: 4%;
+            }
+
+            .img-box {
+                height: 240px;
+            }
+
+            .nav-container {
+                gap: 18px;
+            }
         }
     </style>
 </head>
 <body>
 
-<!-- 顶部5个导航栏 已做跳转功能 -->
+<!-- 顶部导航栏 -->
 <div class="navbar">
     <div class="nav-container">
         <a href="index.html" class="nav-item">首页</a>
@@ -214,35 +384,107 @@
     </div>
 </div>
 
-<!-- 小希之家标题 + 功德加一 放在图片上方 -->
+<!-- 新年主视觉 -->
 <div class="hero">
-    <h1>小希之家</h1>
-    <p>个人网站</p>
-    <button class="btn" id="gongdeBtn">祝你一直快乐</button>
+    <div class="lantern left"></div>
+    <div class="lantern right"></div>
+
+    <div class="year-badge">2027 NEW YEAR SPECIAL</div>
+    <h1>小希之家 · 2027新年特辑</h1>
+    <p>2027 新岁启封，万事顺遂。愿你岁岁常欢愉，年年皆胜意。</p>
+    <button class="btn" id="gongdeBtn">点击领取新年好运</button>
 </div>
 
-<!-- 中间大图区域 -->
+<!-- 新年图片区域 -->
 <div class="img-section">
+    <h2 class="section-title">2027 新春定格</h2>
     <div class="img-box">
-        <img src="tupian.png" alt="代替添加">
+        <img
+            src="tupian.png"
+            alt="2027新年配图"
+            onerror="this.style.display='none'; this.parentElement.innerHTML='图片暂时无法显示，请检查 tupian.png 是否存在';"
+        >
     </div>
 </div>
-<a href="https://mp.weixin.qq.com/s/QK-GghE8Y81ifEsqtIpbaQ" class="nav-item" target="_blank">土豆微信公众号</a>
+
+<!-- 公众号入口 -->
+<a
+    href="https://mp.weixin.qq.com/s/QK-GghE8Y81ifEsqtIpbaQ"
+    class="nav-item wechat-link"
+    target="_blank"
+    rel="noopener noreferrer"
+>
+    土豆微信公众号
+</a>
+
 <div class="tip-modal" id="tipModal"></div>
 
-<div class="footer">© 2026 小希之家 · 保持热爱</div>
+<div class="footer">© 2027 小希之家 · 2027新年特辑 · 愿新岁平安喜乐</div>
 
 <script>
-    // 功德加一逻辑
     const btn = document.getElementById('gongdeBtn');
-    btn.addEventListener('click', function(e) {
+    const tipModal = document.getElementById('tipModal');
+
+    const blessings = [
+        '2027新年快乐',
+        '万事如意',
+        '心想事成',
+        '平安喜乐',
+        '财源滚滚',
+        '好运连连',
+        '岁岁安康',
+        '前程似锦'
+    ];
+
+    const colors = [
+        '#ffd76a',
+        '#ff5a4d',
+        '#ff9f43',
+        '#fff1a8',
+        '#ff6b9d'
+    ];
+
+    function createFirework(x, y) {
+        const count = 24;
+
+        for (let i = 0; i < count; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'firework';
+
+            const angle = (Math.PI * 2 * i) / count;
+            const distance = 60 + Math.random() * 70;
+            const dx = Math.cos(angle) * distance;
+            const dy = Math.sin(angle) * distance;
+
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+            particle.style.boxShadow = `0 0 10px ${particle.style.background}`;
+            particle.style.setProperty('--x', dx + 'px');
+            particle.style.setProperty('--y', dy + 'px');
+
+            document.body.appendChild(particle);
+            setTimeout(() => particle.remove(), 900);
+        }
+    }
+
+    btn.addEventListener('click', function (e) {
+        const blessing = blessings[Math.floor(Math.random() * blessings.length)];
+
         const gongde = document.createElement('div');
         gongde.className = 'gongde';
-        gongde.innerText = '保持热爱';
-        gongde.style.left = e.pageX - 20 + 'px';
-        gongde.style.top = e.pageY - 30 + 'px';
+        gongde.innerText = blessing;
+        gongde.style.left = e.pageX - 45 + 'px';
+        gongde.style.top = e.pageY - 35 + 'px';
         document.body.appendChild(gongde);
-        setTimeout(() => gongde.remove(), 1000);
+
+        createFirework(e.clientX, e.clientY);
+
+        setTimeout(() => gongde.remove(), 1200);
+    });
+
+    tipModal.addEventListener('click', () => {
+        tipModal.classList.remove('show');
     });
 </script>
 
